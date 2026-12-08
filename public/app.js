@@ -381,7 +381,6 @@ document.querySelectorAll(".modal").forEach((m) => {
     }
   });
 });
-
 if (token) {
   (async function run() {
     try {
