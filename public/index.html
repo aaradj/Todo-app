@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo App | Modern</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+      integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+
+  <body>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <section id="auth" class="glass-card">
+      <div class="auth-header">
+        <div class="logo-mark">
+          <i class="fa-solid fa-check-double"></i>
+        </div>
+        <h2 class="sign-up-text">Welcome back</h2>
+        <p class="auth-sub">Sign in to manage your tasks</p>
+      </div>
+
+      <p id="error" class="error-text" style="display: none"></p>
+
+      <div class="input-group">
+        <i class="fa-regular fa-envelope"></i>
+        <input id="emailInput" placeholder="Email address" />
+      </div>
+
+      <div class="input-group">
+        <i class="fa-solid fa-lock"></i>
+        <input id="passwordInput" placeholder="Password" type="password" />
+      </div>
+
+      <button id="authBtn" class="btn-primary" onclick="authenticate()">
+        Submit
+      </button>
+
+      <div class="divider"><span>or</span></div>
+
+      <div class="register-content">
+        <p>Don&apos;t have an account?</p>
+        <button onclick="toggleIsRegister()" id="registerBtn" class="btn-ghost">
+          Sign up
+        </button>
+      </div>
+    </section>
+
+    <div id="dashboard" style="display: none">
+      <header class="app-header">
+        <div class="brand">
+          <div class="logo-mark small">
+            <i class="fa-solid fa-check-double"></i>
+          </div>
+          <span>TaskFlow</span>
+        </div>
+        <button onclick="logout()" class="btn-icon" title="Logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </button>
+      </header>
+
+      <section class="hero">
+        <h1 class="hero-title">
+          You have <span id="openCount">0</span> open tasks.
+        </h1>
+        <p class="hero-sub">Stay organized, stay focused.</p>
+      </section>
+
+      <nav class="tab-container">
+        <button onclick="changeTab('All')" class="tab-button selected-tab">
+          <span>All</span>
+          <span class="tab-count">0</span>
+        </button>
+        <button onclick="changeTab('Open')" class="tab-button">
+          <span>Open</span>
+          <span class="tab-count">0</span>
+        </button>
+        <button onclick="changeTab('Complete')" class="tab-button">
+          <span>Complete</span>
+          <span class="tab-count">0</span>
+        </button>
+      </nav>
+
+      <main></main>
+    </div>
+
+    <div id="detailModal" class="modal" style="display: none">
+      <div class="modal-content glass-card">
+        <button class="modal-close" onclick="closeModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <h3>Task Details</h3>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <div id="editModal" class="modal" style="display: none">
+      <div class="modal-content glass-card">
+        <button class="modal-close" onclick="closeEditModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <h3>Edit Task</h3>
+        <div class="input-group modal-input">
+          <i class="fa-solid fa-pen"></i>
+          <input id="editInput" placeholder="Edit task" />
+        </div>
+        <p id="editError" class="error-text" style="display: none"></p>
+        <div class="modal-actions">
+          <button onclick="saveEdit()" class="btn-primary">Save changes</button>
+          <button onclick="closeEditModal()" class="btn-ghost">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
