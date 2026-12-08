@@ -3,6 +3,10 @@
   publish = "public"
   functions = "netlify/functions"
 
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["express"]
+
 [[redirects]]
   from = "/auth/*"
   to = "/.netlify/functions/api/:splat"
