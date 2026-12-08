@@ -1,0 +1,16 @@
+[build]
+  command = "echo Building Functions"
+  publish = "public"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/auth/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/todos/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
