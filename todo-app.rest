@@ -1,0 +1,65 @@
+### Get /
+GET http://localhost:5000
+
+
+### Post Registration the user /auth/register
+POST http://localhost:5000/auth/register
+Content-Type: application/json
+
+{
+     "username": "Amir",
+     "password": "1234"
+}
+
+
+### Post Login the user /auth/login
+POST http://localhost:5000/auth/login
+Content-Type: application/json
+
+{
+     "username": "Amir",
+     "password": "1234"
+}
+
+### Get All Todos /todos (authorized)
+GET http://localhost:5000/todos
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk2MjEyNzEwLCJleHAiOjE3OTYyOTkxMTB9.uYIaNmc5Q9OTn-rNVnVh9irWfLbpFc7f29t2zQs6Lv4
+
+
+### Get Todo by ID /todos/:id (authorized)
+GET http://localhost:5000/todos/1
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk2MjEyNzEwLCJleHAiOjE3OTYyOTkxMTB9.uYIaNmc5Q9OTn-rNVnVh9irWfLbpFc7f29t2zQs6Lv4
+
+
+### POST Create Todo /todos (authorized)
+POST http://localhost:5000/todos
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk2MjEyNTE3LCJleHAiOjE3OTYyOTg5MTd9.SlgWf3Fp4JnBns5Ng5vmcn1_GECRLu1vccumYRganOo
+Content-Type: application/json
+
+{
+     "task": "10:00 Go to work and finish the project"
+}
+
+### Complete Todo /todos/:id (authorized)
+PUT http://localhost:5000/todos/1
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk2MjEyNTE3LCJleHAiOjE3OTYyOTg5MTd9.SlgWf3Fp4JnBns5Ng5vmcn1_GECRLu1vccumYRganOo
+Content-Type: application/json
+
+{
+     "completed": 1
+}
+
+
+### Modify Todo /todos/:id (authorized)
+PUT http://localhost:5000/todos/modified/1
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk2MjEyNzEwLCJleHAiOjE3OTYyOTkxMTB9.uYIaNmc5Q9OTn-rNVnVh9irWfLbpFc7f29t2zQs6Lv4
+Content-Type: application/json
+
+{
+     "task": "Updated task"
+}
+
+
+### Delete Todo /todos/:id (authorized)
+DELETE http://localhost:5000/todos/2
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk2MjEyNTE3LCJleHAiOjE3OTYyOTg5MTd9.SlgWf3Fp4JnBns5Ng5vmcn1_GECRLu1vccumYRganOo
