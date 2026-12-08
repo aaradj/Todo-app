@@ -1,15 +1,18 @@
 import express from "express";
 import path from "path";
-import authRoutes from "./routes/authRoutes.js";
-import todoRoutes from "./routes/todoRoutes.js";
-import authMiddleware from "./middleware/authMiddleware.js";
+import * as authRoutesModule from "./routes/authRoutes.js";
+import * as todoRoutesModule from "./routes/todoRoutes.js";
+import * as authMiddlewareModule from "./middleware/authMiddleware.js";
 
 const app = express();
+
+const authRoutes = authRoutesModule.default || authRoutesModule;
+const todoRoutes = todoRoutesModule.default || todoRoutesModule;
+const authMiddleware = authMiddlewareModule.default || authMiddlewareModule;
 
 const publicDir = path.join(process.cwd(), "public");
 
 app.use(express.json());
-
 app.use(express.static(publicDir));
 
 app.get("/", (req, res) => {
