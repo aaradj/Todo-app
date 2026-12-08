@@ -20,6 +20,34 @@ const registerBtn = document.getElementById("registerBtn");
 const authBtn = document.getElementById("authBtn");
 const openCount = document.getElementById("openCount");
 
+async function safeJson(response) {
+  const text = await response.text();
+  if (!text) {
+    throw new Error(`Empty response (status ${response.status})`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`Invalid JSON response: ${text.slice(0, 120)}`);
+  }
+}
+
+async function apiRequest(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(apiBase + path, options);
+  } catch (networkErr) {
+    throw new Error("Network error: " + networkErr.message);
+  }
+  const data = await safeJson(response);
+  if (!response.ok) {
+    const message =
+      (data && data.message) || `Request failed (status ${response.status})`;
+    throw new Error(message);
+  }
+  return data;
+}
+
 async function showDashboard() {
   authContent.style.display = "none";
   dashboard.style.display = "block";
@@ -170,32 +198,22 @@ async function authenticate() {
   authBtn.disabled = true;
 
   try {
-    let data;
-    if (isRegistration) {
-      const response = await fetch(apiBase + "auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: emailVal, password: passVal }),
-      });
-      data = await response.json();
-    } else {
-      const response = await fetch(apiBase + "auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: emailVal, password: passVal }),
-      });
-      data = await response.json();
+    const endpoint = isRegistration ? "auth/register" : "auth/login";
+    const data = await apiRequest(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: emailVal, password: passVal }),
+    });
+
+    if (!data || !data.token) {
+      throw new Error("❌ Failed to authenticate...");
     }
 
-    if (data.token) {
-      token = data.token;
-      localStorage.setItem("token", token);
-      authBtn.innerText = "Loading...";
-      await fetchTodos();
-      showDashboard();
-    } else {
-      throw Error("❌ Failed to authenticate...");
-    }
+    token = data.token;
+    localStorage.setItem("token", token);
+    authBtn.innerText = "Loading...";
+    await fetchTodos();
+    showDashboard();
   } catch (err) {
     console.log(err.message);
     textError.innerText = err.message;
@@ -221,32 +239,47 @@ function logout() {
 
 async function fetchTodos() {
   isLoading = true;
-  const response = await fetch(apiBase + "todos", {
-    headers: { Authorization: token },
-  });
-  todos = await response.json();
-  isLoading = false;
-  renderTodos();
+  try {
+    const data = await apiRequest("todos", {
+      headers: { Authorization: token },
+    });
+    todos = Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.error("fetchTodos:", err.message);
+    todos = [];
+    textError.innerText = err.message;
+    textError.style.display = "block";
+  } finally {
+    isLoading = false;
+    renderTodos();
+  }
 }
 
 async function updateTodo(index) {
-  await fetch(apiBase + "todos/" + index, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json", Authorization: token },
-    body: JSON.stringify({
-      task: todos.find((val) => val.id === index).task,
-      completed: 1,
-    }),
-  });
-  fetchTodos();
+  const current = todos.find((val) => val.id === index);
+  if (!current) return;
+  try {
+    await apiRequest("todos/" + index, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Authorization: token },
+      body: JSON.stringify({ task: current.task, completed: 1 }),
+    });
+    await fetchTodos();
+  } catch (err) {
+    alert("❌ " + err.message);
+  }
 }
 
 async function deleteTodo(index) {
-  await fetch(apiBase + "todos/" + index, {
-    method: "DELETE",
-    headers: { Authorization: token },
-  });
-  fetchTodos();
+  try {
+    await apiRequest("todos/" + index, {
+      method: "DELETE",
+      headers: { Authorization: token },
+    });
+    await fetchTodos();
+  } catch (err) {
+    alert("❌ " + err.message);
+  }
 }
 
 async function addTodo() {
@@ -254,25 +287,24 @@ async function addTodo() {
   const task = todoInput.value.trim();
   if (!task) return;
 
-  await fetch(apiBase + "todos", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: token },
-    body: JSON.stringify({ task }),
-  });
-  todoInput.value = "";
-  fetchTodos();
+  try {
+    await apiRequest("todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: token },
+      body: JSON.stringify({ task }),
+    });
+    todoInput.value = "";
+    await fetchTodos();
+  } catch (err) {
+    alert("❌ " + err.message);
+  }
 }
 
 async function showTodoDetails(id) {
   try {
-    const response = await fetch(apiBase + "todos/" + id, {
+    const todo = await apiRequest("todos/" + id, {
       headers: { Authorization: token },
     });
-    if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.message || "Failed to load todo");
-    }
-    const todo = await response.json();
     document.getElementById("modalBody").innerHTML = `
       <div class="detail-row"><span>ID</span><strong>#${todo.id}</strong></div>
       <div class="detail-row"><span>Task</span><strong>${escapeHtml(todo.task)}</strong></div>
@@ -321,15 +353,11 @@ async function saveEdit() {
   if (!editingTodoId) return;
 
   try {
-    const response = await fetch(apiBase + "todos/modified/" + editingTodoId, {
+    await apiRequest("todos/modified/" + editingTodoId, {
       method: "PUT",
       headers: { "Content-Type": "application/json", Authorization: token },
       body: JSON.stringify({ task: value }),
     });
-    if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.message || "Failed to update todo");
-    }
     closeEditModal();
     await fetchTodos();
   } catch (err) {
@@ -356,7 +384,12 @@ document.querySelectorAll(".modal").forEach((m) => {
 
 if (token) {
   (async function run() {
-    await fetchTodos();
-    showDashboard();
+    try {
+      await fetchTodos();
+      showDashboard();
+    } catch (err) {
+      console.error(err.message);
+      logout();
+    }
   })();
 }
