@@ -8,7 +8,9 @@
   "main": "index.js",
   "scripts": {
     "dev": "node --watch --env-file=.env --experimental-sqlite ./src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+      "start": "node --experimental-sqlite ./src/server.js"
+
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
